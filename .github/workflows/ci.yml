@@ -1,0 +1,22 @@
+name: sim
+on: [push, pull_request]
+
+jobs:
+  icarus:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Icarus Verilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+
+      - name: NN accelerator vs software model (180 vectors)
+        run: |
+          iverilog -g2012 -I rtl -I tb -o a.out rtl/dms_nn.sv tb/dms_nn_tb.sv
+          vvp a.out | tee a.log
+          grep -q "ALL TESTS PASSED" a.log
+
+      - name: Full SoC (CPU drives the accelerator)
+        run: |
+          iverilog -g2012 -I rtl -o s.out rtl/rv32i_core.sv rtl/dms_nn.sv rtl/soc_top.sv tb/soc_tb.sv
+          vvp s.out | tee s.log
+          grep -q "ALL TESTS PASSED" s.log

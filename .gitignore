@@ -1,0 +1,13 @@
+# Simulation + build artifacts
+*.vcd
+*.out
+a.out
+s.out
+sim.out
+*.log
+work/
+xsim.dir/
+.Xil/
+*.wdb
+*.pb
+__pycache__/
